@@ -249,6 +249,10 @@ count as evidence because that tool result is in the trace.
   as `endorsed-item`. Extracted PDF tables have no pipes, so evidence matching is token-based; it is a heuristic with
   possible false positives, and it only inspects the section labelled "General guidance". Naming items inside the
   manual-attributed part of the answer is fine. Tested with neutral fixtures in `scripts/__tests__/grounding-check.test.ts`.
+  Measured on 6 real local answers (one run each, several systems): 1 answer flagged, and it was a **false positive** of
+  the purpose-matching kind — the guidance restated the items the manual documents for that very purpose, only in the
+  wrong section. The check cannot tell "documented for this purpose" from "documented for another purpose", so treat a
+  flag as "review", not "fail"; the `no_item_picking` rubric judges purpose. The check is also in `pnpm local:ask`.
 
 ### 8.2 Measuring contract compliance (do this before and after changing contract wording)
 

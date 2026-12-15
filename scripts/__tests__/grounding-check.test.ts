@@ -92,6 +92,33 @@ describe("grounding-check", () => {
       expect(groundingAssertion(output, { vars: { question: "which valve?" } }).pass).toBe(true);
     });
 
+    // False-positive corpus: legitimate own advice that mentions a number which also happens to be a token in the
+    // evidence (row id 11/12/13, page 7, section 5.1). `flagged` documents what the heuristic does today; cases
+    // marked KNOWN_FP are real limitations, kept visible so a future tightening shows up as a test change.
+    const guidanceFlags = (guidance: string) => {
+      const { answer, evidence } = parseProviderOutput(answerWith(guidance));
+      return findEndorsedListItems({ answer, evidence }).map((c) => c.value).sort();
+    };
+    const corpus: Array<{ name: string; guidance: string; flagged: string[]; knownFp?: boolean }> = [
+      { name: "bare quantity/spec with no identifier noun", guidance: "- Tighten to 12 Nm and use a 13 mm wrench.", flagged: [] },
+      { name: "years, voltages and amps", guidance: "- Systems from 2012 onward typically run 12 V with a 13 A load.", flagged: [] },
+      { name: "page/section references", guidance: "- See page 7 and section 5.1 for details.", flagged: [] },
+      { name: "own numbered steps", guidance: "1. Isolate power.\n2. Drain the line.\n3. Refill.", flagged: [] },
+      { name: "directing to documented items generically", guidance: "- Use the documented valves rather than improvising.", flagged: [] },
+      { name: "noun + number for user's own hardware (coincides with a row id)", guidance: "- Add a fuse 12 inline near the battery.", flagged: ["12"], knownFp: true },
+      { name: "'position 11' meaning mounting spot, not a table row", guidance: "- Mount the pump in position 11 of your own layout.", flagged: ["11"], knownFp: true },
+      // Observed in a real local run: own-advice bullet pointed at the exact items the manual documents for that
+      // very purpose ("use the dedicated grounds, pins 1 and 4"). Purpose-matching cannot be decided
+      // deterministically from numbers alone, so this is flagged although the advice is correct.
+      { name: "items documented for the SAME purpose, restated in guidance", guidance: "- Use the dedicated returns the manual lists for this circuit (items 11 and 13).", flagged: ["11", "13"], knownFp: true },
+      { name: "true positive: picks documented rows", guidance: "- Choose items 11 and 13.", flagged: ["11", "13"] },
+    ];
+    for (const c of corpus) {
+      it(`corpus${c.knownFp ? " [KNOWN_FP]" : ""}: ${c.name}`, () => {
+        expect(guidanceFlags(c.guidance)).toEqual(c.flagged);
+      });
+    }
+
     it("ignores numbers in own advice that are not documented list items", () => {
       const output = answerWith("- Use item 99 from your own parts bin.");
       const { answer, evidence } = parseProviderOutput(output);
