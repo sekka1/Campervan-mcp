@@ -8,3 +8,13 @@ what are the upfitter switch and connector pins and which should I use for a roo
 which fuses in the body control module can I use to power added interior lights on a 2024 Ford Transit (US)?
 how do I wire a trailer tow or extra rear lighting on a 2024 Ford Transit (US) and which connector pins are involved?
 where do I get ignition-switched and always-on power for an inverter control signal on a 2024 Ford Transit (US)?
+where are the grounding points for a 2025 Mercedes-Benz Sprinter (US, 907)?
+which grounding points should I use for adding a 12V fridge and lights to a 2025 Mercedes-Benz Sprinter (US, 907)?
+what fuse and wire gauge should I use for an auxiliary 12V circuit powering a 20A load, 15 ft run, on a 2025 Mercedes-Benz Sprinter (US, 907)?
+how do I connect an auxiliary battery charging circuit on a 2025 Mercedes-Benz Sprinter (US, 907)?
+where can I tap into the chassis wiring for upfitter or auxiliary power on a 2025 Mercedes-Benz Sprinter (US, 907)?
+what are the upfitter connector pins and which should I use for a roof fan on a 2025 Mercedes-Benz Sprinter (US, 907)?
+which fuses in the fuse box can I use to power added interior lights on a 2025 Mercedes-Benz Sprinter (US, 907)?
+where do I get ignition-switched and always-on power for an inverter control signal on a 2024 Mercedes-Benz Sprinter (US, 907)?
+how do I wire extra rear lighting or a trailer connection on a 2024 Mercedes-Benz Sprinter (US, 907) and which connector pins are involved?
+what are the battery terminals and the power distribution points and what are they for on a 2024 Mercedes-Benz Sprinter (US, 907)?
