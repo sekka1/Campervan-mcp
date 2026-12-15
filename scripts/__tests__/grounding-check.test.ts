@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { findEndorsedListItems, findUngroundedClaims, groundingAssertion, parseProviderOutput } from "../grounding-check.mjs";
 
@@ -111,6 +112,13 @@ describe("grounding-check", () => {
       // very purpose ("use the dedicated grounds, pins 1 and 4"). Purpose-matching cannot be decided
       // deterministically from numbers alone, so this is flagged although the advice is correct.
       { name: "items documented for the SAME purpose, restated in guidance", guidance: "- Use the dedicated returns the manual lists for this circuit (items 11 and 13).", flagged: ["11", "13"], knownFp: true },
+      // Mechanically suppressed classes (neutral wording): warnings against an item, and list-gap / lookup notes.
+      { name: "warning against a documented item", guidance: "- Do not use item 11; it is documented for waste drainage.", flagged: [] },
+      { name: "avoid / never wording", guidance: "- Avoid items 11 and 13 for potable water. Never reuse them.", flagged: [] },
+      { name: "list-gap note", guidance: "- The table has gaps (items 14-15 are not shown in the retrieved text); verify in the source.", flagged: [] },
+      { name: "lookup note", guidance: "- To find where item 12 sits, reference the full diagram in the manual.", flagged: [] },
+      { name: "endorsement + verify is still flagged", guidance: "- Use item 12 for the new line, but verify it in the diagram.", flagged: ["12"] },
+      { name: "recommendation next to a gap note is still flagged", guidance: "- The best choice is item 12; some rows are missing from the list.", flagged: ["12"] },
       { name: "true positive: picks documented rows", guidance: "- Choose items 11 and 13.", flagged: ["11", "13"] },
     ];
     for (const c of corpus) {
@@ -124,5 +132,18 @@ describe("grounding-check", () => {
       const { answer, evidence } = parseProviderOutput(output);
       expect(findEndorsedListItems({ answer, evidence })).toEqual([]);
     });
+  });
+  describe("real-run false positives (trimmed fixtures, labeled regressions)", () => {
+    // Verbatim "General guidance" text from real local runs plus the evidence snippets around the named numbers.
+    // Concrete cases live only here; the neutral corpus above covers the class.
+    const fixtures = JSON.parse(
+      readFileSync(new URL("./fixtures/endorsed-item-false-positives.json", import.meta.url), "utf8")
+    ) as Array<{ id: string; evidenceSnippets: string[]; guidance: string }>;
+    for (const f of fixtures) {
+      it(`${f.id}: warnings and gap notes are not endorsements`, () => {
+        const answer = `## General Guidance (not from the indexed manuals)\n\n${f.guidance}`;
+        expect(findEndorsedListItems({ answer, evidence: f.evidenceSnippets.join("\n") })).toEqual([]);
+      });
+    }
   });
 });

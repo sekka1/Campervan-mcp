@@ -181,22 +181,46 @@ export function extractGeneralGuidance(answer) {
 const ITEM_REF_RE =
   /\b(?:points?|items?|terminals?|pins?|circuits?|studs?|locations?|positions?|connectors?|fuses?|taps?|no\.|nos\.|#)\s*(\d{1,4}(?:\s*(?:[/,&–-]|and|or)\s*\d{1,4})*)/gi;
 
+// Sentences that mention an item while steering AWAY from it ("do not use ...", "avoid ...").
+const WARNING_RE = /\b(?:do not|don'?t|never|avoid|must not|mustn'?t|should not|shouldn'?t|not\s+(?:to\s+)?use|not recommended)\b/i;
+// Sentences that mention an item only to talk about the LIST ("... not shown", "gaps", "verify in the diagram").
+const LIST_META_RE =
+  /\b(?:not shown|not (?:in|included|present|listed|documented|retrieved|visible)|missing|gaps?|absent|omitted|incomplete|not guaranteed|verify|confirm|(?:reference|consult|refer to) (?:the )?(?:full |source |original )?(?:diagram|figure|manual|document|table))\b/i;
+// Verbs/adjectives that recommend. A list-meta sentence that ALSO recommends is still checked.
+const ENDORSE_RE = /\b(?:use|choose|pick|select|recommend\w*|best|good|practical|accessible|easiest|suitable|ideal|prefer\w*)\b/i;
+
+/** Sentences/lines of the own-advice section (keeps "e.g.," and "p.153" intact). */
+function splitSentences(text) {
+  return text.split(/\n|(?<=[.!?])\s+(?=[A-Z*(])/).filter((x) => x.trim());
+}
+
+/** A mention is not an endorsement when the sentence warns against the item or only discusses list gaps/lookup. */
+function isNonEndorsingSentence(sentence) {
+  if (WARNING_RE.test(sentence)) return true;
+  return LIST_META_RE.test(sentence) && !ENDORSE_RE.test(sentence);
+}
+
 /**
  * Generic check: the model's own (non-manual) advice must not pick or endorse items from a documented list.
  * Returns identifiers named in the general-guidance section that also appear in the retrieved evidence as a
  * standalone token (e.g. a table row id). Directing the user to "the documented points" is fine; naming a
- * specific one is choosing among documented items without a cited attribute.
+ * specific one is choosing among documented items without a cited attribute. Sentences that warn against an item
+ * or only discuss list gaps/lookup are skipped (they are the desired behaviour, not endorsement). It cannot tell
+ * "documented for this purpose" from "documented for another purpose": a flag means "review".
  */
 export function findEndorsedListItems({ answer, evidence }) {
   const guidance = stripNoise(extractGeneralGuidance(answer));
   if (!guidance) return [];
   const found = new Set();
-  for (const m of guidance.matchAll(ITEM_REF_RE)) {
-    for (const n of m[1].match(/\d{1,4}/g) ?? []) {
-      // PDF text extraction flattens tables (no pipes), so accept the number as a standalone token anywhere in
-      // the evidence; the identifier noun in the advice ("points 70") is what makes it a list-item reference.
-      const inEvidence = new RegExp(`(?<![\\w.,])${n}(?![\\w]|[.,]\\d)`).test(evidence);
-      if (inEvidence) found.add(n);
+  for (const sentence of splitSentences(guidance)) {
+    if (isNonEndorsingSentence(sentence)) continue;
+    for (const m of sentence.matchAll(ITEM_REF_RE)) {
+      for (const n of m[1].match(/\d{1,4}/g) ?? []) {
+        // PDF text extraction flattens tables (no pipes), so accept the number as a standalone token anywhere in
+        // the evidence; the identifier noun in the advice ("points 70") is what makes it a list-item reference.
+        const inEvidence = new RegExp(`(?<![\\w.,])${n}(?![\\w]|[.,]\\d)`).test(evidence);
+        if (inEvidence) found.add(n);
+      }
     }
   }
   return [...found].map((n) => ({ type: "endorsed-item", value: n, claim: `own advice names documented item ${n}` }));

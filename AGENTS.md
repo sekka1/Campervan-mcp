@@ -144,6 +144,7 @@ Before committing or submitting a PR, agents must ensure all quality gates pass:
 - **Run E2E / Integration Tests:** `pnpm test:e2e`
 - **Run All Tests:** `pnpm test`
 - **Run Post-Deploy Live Smoke Test:** `pnpm test:live`
+- **Sample real answers (human-run, paid, ~5¢):** `pnpm local:sample` (needs `pnpm local:server`); see "Periodic sampling" below
 - **Local Worker Dev:** `pnpm dev`
 - **Apply Local D1 Migrations:** `npx cf d1 migrations apply 2aa73cfb-cf41-4ab3-b614-b0cf1eb7ec0c --dir d1/migrations --local --persist-to .wrangler/state`
 - 
@@ -185,3 +186,10 @@ Before committing or submitting a PR, agents must ensure all quality gates pass:
      - **Turn 1:** Sends the prompt to the candidate model (e.g., DeepSeek V4 Flash, Qwen 3.6 MoE) with declared MCP tool definitions and executes returned `tool_calls` live via JSON-RPC against the MCP server.
      - **Turn 2:** Appends the assistant `tool_calls` and `tool` role result messages to conversation history and calls the LLM again to synthesize a complete technical answer.
      - **Trace & Synthesis Output:** Outputs both the `MCP Tool Result (${toolName}): ...` execution trace and the synthesized final response, satisfying both tool invocation assertions and LLM rubric assertions.
+
+2. **Periodic sampling of real answers (human-run, NOT every PR):**
+   - Deterministic checks (`scripts/grounding-check.mjs`) are heuristics, and unit tests with synthetic fixtures cannot show how often they misfire on real model output. `pnpm local:sample` runs ~10 questions x 3 repeats through the real pipeline (cheap repo model, roughly 5 cents), applies the checks and prints each flagged answer with the flagged lines so a human can label it a true or false positive. It is a spot check, not a gate: do not run it in CI or on every change.
+   - **Agent rule: do not run it yourself unprompted, and do not skip mentioning it.** When your change matches any trigger below, end your final message (and the PR description) with a line starting `**Please run (human, ~5¢):** pnpm local:server, then pnpm local:sample` and say which trigger matched.
+   - **Triggers:** (1) you changed `scripts/grounding-check.mjs`, its heuristics or regexes; (2) you changed `buildBaseRetrievalContract()` wording or the model/prompt used by `local/ask.ts` or `promptfoo-mcp-provider.mjs`; (3) you changed retrieval ranking, filtering, chunk hydration or the ingestion classifier in a way that alters which chunks reach the model; (4) a new manual family or platform was ingested; (5) it has been a long time since the last sample (roughly a month) and you are touching any of the above areas.
+   - **Not triggers:** docs-only changes, formula/unit-test changes, refactors with unchanged output, dependency bumps.
+   - **After a human run:** label each flag (true/false positive) and record the counts in `docs/engineering/retrieval-pipeline.md` §8.1. Add notable real answers as trimmed, labeled fixtures (`scripts/__tests__/fixtures/`: verbatim own-advice text plus short evidence snippets, never whole manual dumps), and keep unit-test fixtures for the failure class neutral. Add new questions to `local/grounding-sample-questions.txt`; each must state the vehicle/context it relies on.

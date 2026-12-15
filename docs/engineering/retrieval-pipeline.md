@@ -249,10 +249,17 @@ count as evidence because that tool result is in the trace.
   as `endorsed-item`. Extracted PDF tables have no pipes, so evidence matching is token-based; it is a heuristic with
   possible false positives, and it only inspects the section labelled "General guidance". Naming items inside the
   manual-attributed part of the answer is fine. Tested with neutral fixtures in `scripts/__tests__/grounding-check.test.ts`.
-  Measured on 6 real local answers (one run each, several systems): 1 answer flagged, and it was a **false positive** of
-  the purpose-matching kind — the guidance restated the items the manual documents for that very purpose, only in the
-  wrong section. The check cannot tell "documented for this purpose" from "documented for another purpose", so treat a
-  flag as "review", not "fail"; the `no_item_picking` rubric judges purpose. The check is also in `pnpm local:ask`.
+  **Suppressed by mechanism:** sentences that warn against an item ("do not use", "avoid", "never") and sentences that
+  only discuss list gaps or lookup ("not shown", "missing", "verify in the diagram") are skipped — they are the desired
+  behaviour. A gap/lookup sentence that also recommends ("best choice is …") is still checked. Trade-off: a warning
+  word in the same sentence as an endorsement hides it.
+  **Measured (2026-12, DeepSeek V4 Flash, one indexed manual family, 30 answers = 10 questions x 3 repeats; earlier 6-answer pilot
+  agreed):** before the suppression 7/30 answers were flagged, all 7 false positives (3 warnings/gap notes, 4 purpose-matched
+  advice such as "the signal pin the manual documents for that purpose"). After it, 4/30 flagged, all purpose-matched
+  false positives. **No true positive occurred in the sample**, so recall is unmeasured. The check cannot tell "documented for
+  this purpose" from "documented for another purpose": treat a flag as "review", not "fail" (the `no_item_picking`
+  rubric judges purpose). Real cases are kept as trimmed fixtures in `scripts/__tests__/fixtures/`.
+  The check is also in `pnpm local:ask`. Re-measure with `pnpm local:sample` (human-run; triggers in `AGENTS.md` §4).
 
 ### 8.2 Measuring contract compliance (do this before and after changing contract wording)
 
