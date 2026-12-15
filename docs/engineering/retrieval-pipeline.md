@@ -261,8 +261,20 @@ count as evidence because that tool result is in the trace.
   rubric judges purpose). Real cases are kept as trimmed fixtures in `scripts/__tests__/fixtures/`.
   The check is also in `pnpm local:ask`. Re-measure with `pnpm local:sample` (human-run; triggers in `AGENTS.md` §4).
 
-  > **OPEN ITEM — no true positive has ever been observed (recall is unmeasured).** Sampled so far: 36 real answers
-  > (6 pilot + 30 batch) from one manual family and one cheap model. Flagged answers: 8 before the warning/gap
+  **Second family measured (2026-12, two Sprinter manuals indexed alongside three Transit; 10 Sprinter questions x 3 repeats = 30 answers):**
+  10/30 flagged, **all false positives**, every flag a terminal *designator* (`30`, `15`, `31`, as in "terminal 30T",
+  "terminal 15") named for the purpose the manual documents it for. Class: *an identifier noun + a number that is a
+  signal/terminal NAME, not a row id in a list* — the number matches the evidence because the manual prints the name
+  everywhere. Not yet fixed (a mechanism would need to tell names from row ids; see the OPEN ITEM below). Also
+  note the number-only regex cannot see non-numeric identifiers (e.g. a code like "VV4"/"EK1"), so recall on those is zero by
+  construction. Running total: 66 real answers sampled, 0 true positives.
+  Separate, pre-existing and **not investigated here**: the *ungrounded-claim* checker flagged 25/30 Sprinter answers, mostly
+  torque values that are present in the evidence (e.g. "8 Nm/1.66 ft lb"), calculator outputs, and cited page numbers that
+  look like printed page numbers differing from the retrieval page index by one. Worth its own look before trusting that
+  checker on this manual family.
+
+  > **OPEN ITEM — no true positive has ever been observed (recall is unmeasured).** Sampled so far: 66 real answers
+  > (6 pilot + 30 Transit + 30 Sprinter) and one cheap model. Flagged answers: 8 before the warning/gap
   > suppression (all false positives), 4/30 after (all purpose-matched false positives). The original bad advice
   > (recommending items documented for an unrelated purpose) was seen once by a human, never reproduced in sampling, and
   > was never captured as a fixture. So every test of this check today is a false-positive test.
