@@ -261,6 +261,18 @@ count as evidence because that tool result is in the trace.
   rubric judges purpose). Real cases are kept as trimmed fixtures in `scripts/__tests__/fixtures/`.
   The check is also in `pnpm local:ask`. Re-measure with `pnpm local:sample` (human-run; triggers in `AGENTS.md` §4).
 
+  > **OPEN ITEM — no true positive has ever been observed (recall is unmeasured).** Sampled so far: 36 real answers
+  > (6 pilot + 30 batch) from one manual family and one cheap model. Flagged answers: 8 before the warning/gap
+  > suppression (all false positives), 4/30 after (all purpose-matched false positives). The original bad advice
+  > (recommending items documented for an unrelated purpose) was seen once by a human, never reproduced in sampling, and
+  > was never captured as a fixture. So every test of this check today is a false-positive test.
+  > **When a real true positive appears** (a human reports or a ticket describes the model recommending a documented item
+  > for the wrong purpose, or a `local:sample` flag is a genuine mis-recommendation): (1) save it as the FIRST
+  > true-positive fixture — verbatim own-advice text + short evidence snippets, labeled `TRUE_POSITIVE`, in
+  > `scripts/__tests__/fixtures/` with a test asserting it IS flagged; (2) if the check does not flag it, that is a
+  > recall bug — name the failure class and fix it per `AGENTS.md` §0.1; (3) re-run `pnpm local:sample` and update the
+  > counts above (add the true-positive count and a precision figure).
+
 ### 8.2 Measuring contract compliance (do this before and after changing contract wording)
 
 Contract wording is a hypothesis; **models differ and vary run to run**, so measure instead of eyeballing one answer.
