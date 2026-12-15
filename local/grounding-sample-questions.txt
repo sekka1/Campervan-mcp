@@ -1,0 +1,10 @@
+where are the grounding points for a 2024 Ford transit?
+which grounding points should I use for adding a 12V fridge and lights to a 2024 Ford Transit (US)?
+what fuse and wire gauge should I use for a 2024 Ford Transit (US) auxiliary 12V circuit powering a 20A load, 15 ft run?
+how do I connect an auxiliary battery charging circuit on a 2024 Ford Transit (US)?
+what are the battery junction box terminals and what are they for on a 2024 Ford Transit (US)?
+where can I tap into the chassis wiring for upfitter power on a 2024 Ford Transit (US)?
+what are the upfitter switch and connector pins and which should I use for a roof fan on a 2024 Ford Transit (US)?
+which fuses in the body control module can I use to power added interior lights on a 2024 Ford Transit (US)?
+how do I wire a trailer tow or extra rear lighting on a 2024 Ford Transit (US) and which connector pins are involved?
+where do I get ignition-switched and always-on power for an inverter control signal on a 2024 Ford Transit (US)?

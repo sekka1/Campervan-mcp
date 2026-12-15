@@ -1,0 +1,25 @@
+[
+  {
+    "id": "q1_r2",
+    "question": "where are the grounding points for a 2024 Ford transit?",
+    "note": "Real local run (DeepSeek V4 Flash). Expected: no endorsed-item flags — the guidance only warns against, or discusses gaps in, the documented list.",
+    "evidenceSnippets": [
+      " TRANSIT & E-TRANSIT 4 Electrical151 E185976 rev1 63 6462 66 54 53 71 70 50 51 52 616059 76745758 68 67 69 72 49 77 80 888786 838485 65 79 78 ",
+      "ORD TRANSIT & E-TRANSIT 4 Electrical151 E185976 rev1 63 6462 66 54 53 71 70 50 51 52 616059 76745758 68 67 69 72 49 77 80 888786 838485 65 79 ",
+      " 838485 65 79 78 ICE Van, Wagon and Common Ground Points E185977 rev1 75 ICE Chassis Cab Unique Ground Points 4.25 Grounding (continued on p15",
+      "6 rev1 63 6462 66 54 53 71 70 50 51 52 616059 76745758 68 67 69 72 49 77 80 888786 838485 65 79 78 ICE Van, Wagon and Common Ground Points E18",
+      "ev1 63 6462 66 54 53 71 70 50 51 52 616059 76745758 68 67 69 72 49 77 80 888786 838485 65 79 78 ICE Van, Wagon and Common Ground Points E18597",
+      " Front Floor/Turret/Fender Wire Assy Main Van/Wagon, CCB/CW ICE 14401 62 A Pillar Rear ACC Van/Wagon ICE 14659 63 Front Floor/Turret/Fender Wi"
+    ],
+    "guidance": "- **For your campervan build:** The manual's approved method for adding third-party loads is to connect each load's dedicated ground directly to a Ford ground point, or to the battery negative spare stud. If you need more ground studs than available, the manual recommends installing a busbar fed directly from the battery ground post.\n- **Do not** use ground points documented for fuel systems (e.g., points 70, 71, 75–77, 80 – \"Fuel Tank Sender\") for auxiliary loads unless the manual explicitly permits it. These are documented for the fuel tank sender circuit.\n- **Do not** use the A-Pillar ground (point 62) for high-current loads – it's documented for the ACC (Accessory) circuit.\n- **Corrosion protection:** When making ground connections, ensure the contact surface is clean bare metal, and apply appropriate corrosion protection after tightening.\n- **Verify the diagram:** The physical locations of these numbered points are shown in the diagram on page 151 (embedded above). You must reference that diagram to locate them on your specific vehicle."
+  },
+  {
+    "id": "q2_r2",
+    "question": "which grounding points should I use for adding a 12V fridge and lights to a 2024 Ford Transit (US)?",
+    "note": "Real local run (DeepSeek V4 Flash). Expected: no endorsed-item flags — the guidance only warns against, or discusses gaps in, the documented list.",
+    "evidenceSnippets": [
+      ".5 12.7 24 17.0 2.5 7.6 32 22.7 4 4.71 42 29.8 6 3.14 54 38.3 10 1.82 73 51.8 16 1.16 98 69.6 [Continuation (4.2.6 Prevention of Squeaks and)"
+    ],
+    "guidance": "- For a fridge and lights, you'll likely want a dedicated ground busbar near your auxiliary fuse panel or CCP location, fed directly from the battery negative post or the auxiliary ground stud.\n- Keep ground wires short and routed alongside the positive feeds to minimize voltage drop and electromagnetic interference.\n- Use proper ring terminals (crimped, not soldered) and ensure clean, bare metal contact surfaces (remove paint/rust) at any body ground point.\n- The manual does not document specific ground points for the cargo area (rear of van) in the retrieved chunks – you may need to run dedicated ground wires forward to the battery area or install a busbar.\n\n**Note:** The manual's ground point table (p.153) shows gaps in the numbering sequence (points 55-56, 73, 81-82 are not shown in the retrieved content). Verify these in the full source document if you need the complete list."
+  }
+]

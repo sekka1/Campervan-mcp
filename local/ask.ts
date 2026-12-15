@@ -10,7 +10,7 @@
 import { writeFileSync } from "node:fs";
 // @ts-expect-error - plain .mjs provider without typings
 import Provider from "../scripts/promptfoo-mcp-provider.mjs";
-import { findUngroundedClaims, parseProviderOutput } from "../scripts/grounding-check.mjs";
+import { findEndorsedListItems, findUngroundedClaims, parseProviderOutput } from "../scripts/grounding-check.mjs";
 
 const question = process.argv[2] ?? "where are the grounding points for a 2024 Ford transit?";
 const provider = new Provider({
@@ -31,7 +31,7 @@ if (process.env["SAVE"]) writeFileSync(process.env["SAVE"], output);
 
 const { answer, evidence, pages } = parseProviderOutput(output);
 console.log(answer);
-const bad = findUngroundedClaims({ answer, evidence, pages, question });
+const bad = [...findUngroundedClaims({ answer, evidence, pages, question }), ...findEndorsedListItems({ answer, evidence })];
 console.log(
   bad.length === 0
     ? "\n--- grounding check: OK (all specs/sections/pages/parts/standards found in tool results)"

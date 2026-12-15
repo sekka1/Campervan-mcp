@@ -242,6 +242,36 @@ count as evidence because that tool result is in the trace.
   with `local:sql`.
 - Part numbers are matched ignoring stray spaces around hyphens, because PDF extraction produces text like `KK2V- 14301-K`.
 - It flags inferred page ranges (e.g. citing "pp. 154–155" when only 154 was retrieved) — usually a true positive.
+- **Endorsed-item check (`findEndorsedListItems`).** Class: *the model's own, non-manual advice picks specific items
+  from a documented list* (the contract's `recommendation_rule` forbids this, but compliance is intermittent, so it is
+  also checked mechanically). In the "General guidance" section, an identifier noun plus number
+  ("points 70/71", "terminals 3 and 5", "#12") that also appears as a standalone token in the tool evidence is reported
+  as `endorsed-item`. Extracted PDF tables have no pipes, so evidence matching is token-based; it is a heuristic with
+  possible false positives, and it only inspects the section labelled "General guidance". Naming items inside the
+  manual-attributed part of the answer is fine. Tested with neutral fixtures in `scripts/__tests__/grounding-check.test.ts`.
+  **Suppressed by mechanism:** sentences that warn against an item ("do not use", "avoid", "never") and sentences that
+  only discuss list gaps or lookup ("not shown", "missing", "verify in the diagram") are skipped — they are the desired
+  behaviour. A gap/lookup sentence that also recommends ("best choice is …") is still checked. Trade-off: a warning
+  word in the same sentence as an endorsement hides it.
+  **Measured (2026-12, DeepSeek V4 Flash, one indexed manual family, 30 answers = 10 questions x 3 repeats; earlier 6-answer pilot
+  agreed):** before the suppression 7/30 answers were flagged, all 7 false positives (3 warnings/gap notes, 4 purpose-matched
+  advice such as "the signal pin the manual documents for that purpose"). After it, 4/30 flagged, all purpose-matched
+  false positives. **No true positive occurred in the sample**, so recall is unmeasured. The check cannot tell "documented for
+  this purpose" from "documented for another purpose": treat a flag as "review", not "fail" (the `no_item_picking`
+  rubric judges purpose). Real cases are kept as trimmed fixtures in `scripts/__tests__/fixtures/`.
+  The check is also in `pnpm local:ask`. Re-measure with `pnpm local:sample` (human-run; triggers in `AGENTS.md` §4).
+
+  > **OPEN ITEM — no true positive has ever been observed (recall is unmeasured).** Sampled so far: 36 real answers
+  > (6 pilot + 30 batch) from one manual family and one cheap model. Flagged answers: 8 before the warning/gap
+  > suppression (all false positives), 4/30 after (all purpose-matched false positives). The original bad advice
+  > (recommending items documented for an unrelated purpose) was seen once by a human, never reproduced in sampling, and
+  > was never captured as a fixture. So every test of this check today is a false-positive test.
+  > **When a real true positive appears** (a human reports or a ticket describes the model recommending a documented item
+  > for the wrong purpose, or a `local:sample` flag is a genuine mis-recommendation): (1) save it as the FIRST
+  > true-positive fixture — verbatim own-advice text + short evidence snippets, labeled `TRUE_POSITIVE`, in
+  > `scripts/__tests__/fixtures/` with a test asserting it IS flagged; (2) if the check does not flag it, that is a
+  > recall bug — name the failure class and fix it per `AGENTS.md` §0.1; (3) re-run `pnpm local:sample` and update the
+  > counts above (add the true-positive count and a precision figure).
 
 ### 8.2 Measuring contract compliance (do this before and after changing contract wording)
 
